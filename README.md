@@ -17,6 +17,7 @@ A trained attention model maps where eyes go, and the report shows when interest
 ![Claude](https://img.shields.io/badge/Claude_API-D97757?logo=anthropic&logoColor=white)
 ![Daytona](https://img.shields.io/badge/Daytona_sandboxes-1F1F1F)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="docs/images/player.gif" alt="AdLens player: attention heatmap and persona faces tracking a video ad, with viewer thoughts on the right" width="900">
 
@@ -25,6 +26,8 @@ A trained attention model maps where eyes go, and the report shows when interest
 </div>
 
 ---
+
+**Contents:** [What it does](#what-it-does) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Engineering highlights](#engineering-highlights) · [Run it locally](#run-it-locally) · [Limitations](#limitations) · [Contributing](#contributing) · [License](#license)
 
 ## What it does
 
@@ -136,6 +139,29 @@ npm --prefix frontend install && npm --prefix frontend run dev
 
 Open http://localhost:3000. Without `DATABASE_URL` and `SUPABASE_*`, the app uses SQLite and a local `data/` folder. Running a test always needs Daytona, because the analysis runs in a sandbox. Build the worker snapshot once: export the attention model with `scripts/export_saliency_model.py`, then run `python scripts/build_worker_snapshot.py`.
 
+## Limitations
+
+Read the results as a first signal, not as research.
+
+- **The viewers are simulated.** Persona thoughts and interest scores come from Claude, not from real people. Use AdLens to narrow down options before a real test, not to replace one.
+- **The panel is Japanese.** The persona bank follows Japanese population statistics. Audiences in other countries would need a new bank (`scripts/build_persona_bank.py` shows how this one was built).
+- **The attention model sees pixels, not meaning.** UNISAL predicts where eyes go from what is on screen. It does not know your brand, and it was benchmarked on photos and posters, not on a set of ads.
+- **A run needs paid services.** Every test calls the Claude API and starts a Daytona sandbox. The app keeps a per-user monthly spending limit (`core/llm.py`), but you pay for your own keys.
+
+## Contributing
+
+Issues and pull requests are welcome. Good first areas:
+
+- A persona bank for another country
+- Tests: the project has none yet, and `core/compare.py` and `core/decision_report.py` are the best places to start
+- Attention benchmarks on real ad eye-tracking data
+
+For a larger change, open an issue first so we can agree on the approach. Run `npm --prefix frontend run lint` before sending frontend changes. Never commit API keys: `.env` and `.streamlit/secrets.toml` are ignored by git.
+
 ## Background
 
-AdLens started at the Daytona HackSprint in Tokyo on 15 November 2026 as a two-hour prototype. Since then it has grown into a full app: the persona bank, the trained attention model and its benchmark, the decision report, market research, A/B comparison and share links. The slide deck from the hackathon is in [`AdLens_slides.pdf`](AdLens_slides.pdf).
+AdLens is an independent personal project. It started at the Daytona HackSprint in Tokyo on 15 November 2026 as a two-hour prototype. Since then it has grown into a full app: the persona bank, the trained attention model and its benchmark, the decision report, market research, A/B comparison and share links. The slide deck from the hackathon is in [`AdLens_slides.pdf`](AdLens_slides.pdf).
+
+## License
+
+[MIT](LICENSE). Third-party models and datasets used here (UNISAL, MIT1003, UEyes) keep their own licenses.
